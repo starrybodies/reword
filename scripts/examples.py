@@ -20,9 +20,10 @@ import json
 from pathlib import Path
 import re
 
+from editorial import MODES
+
 ROOT = Path(__file__).resolve().parent.parent
 DESTINATIONS = frozenset({"general", "text-message", "chat", "email", "linkedin", "cover-letter", "essay", "web-copy", "agent"})
-MODES = frozenset({"light", "rewrite", "deep"})
 _DESTINATION_ALIASES = {
     "text": "text-message", "texting": "text-message", "sms": "text-message",
     "text-messages": "text-message", "message": "text-message", "whatsapp": "text-message",
@@ -151,9 +152,9 @@ def select_examples(text: str, *, destination: str = "general", genre: str = "ge
             raise ValueError(f"{name} must be a nonnegative integer.")
     mode = _key(mode, "mode")
     if mode not in MODES:
-        raise ValueError("Choose light, rewrite, or deep mode.")
+        raise ValueError("Choose a supported editorial mode.")
     destination, genre = _context(destination, genre)
-    if not text.strip() or not limit or budget_chars < 2:
+    if mode == "challenge" or not text.strip() or not limit or budget_chars < 2:
         return []
 
     visible = _visible(text)

@@ -29,9 +29,10 @@ MAX_REVISION = 2**63 - 1
 MAX_SYSTEM_LINKS = 8
 _STORE_FIELDS = {
     "schema_version", "name", "revision", "learning_enabled", "samples", "feedback",
-    "profiles", "history", "profile_version", "pending_evidence_ids",
+    "profiles", "history", "profile_version", "pending_evidence_ids", "taste",
 }
-_REQUIRED_FIELDS = _STORE_FIELDS - {"profile_version", "pending_evidence_ids"}
+_REQUIRED_FIELDS = _STORE_FIELDS - {"profile_version", "pending_evidence_ids", "taste"}
+_EVIDENCE_TYPES = ("samples", "feedback", "taste")
 _KINDS = {"preference", "revision", "accept", "reject"}
 
 
@@ -136,6 +137,22 @@ def _sample(text, role, destination, label) -> dict:
         raise ValueError("Sample text must be valid UTF-8.") from error
 
 
+def _taste(text, direction, destination, reason, label, occurrence=None) -> dict:
+    """A chosen reference with the writer's judgment. Never an authored sample."""
+    _string(text, "Taste excerpt", MAX_TEXT_CHARS)
+    _string(reason, "Taste reason", 2000)
+    _string(label, "Taste source label", 200, blank=True)
+    if direction not in ("love", "dislike"):
+        raise ValueError("Choose love or dislike for this excerpt.")
+    if base_destination(destination) == AGENT:
+        raise ValueError("Use explicit preferences for agent destinations.")
+    body = {"kind": "taste", "direction": direction, "destination": destination,
+            "reason": reason.strip(), "text": text, "label": label.strip()}
+    if occurrence is not None:
+        body["occurrence"] = _integer(occurrence, "Taste occurrence", minimum=2)
+    return {"id": _identifier("taste", body), **body}
+
+
 def _feedback(*, kind, destination, reason, prefer, avoid, draft, final, occurrence=None) -> dict:
     if not isinstance(kind, str) or kind not in _KINDS:
         raise ValueError("Feedback kind must be preference, revision, accept, or reject.")
@@ -179,7 +196,7 @@ def _feedback_scopes(record: dict) -> set[str]:
 
 
 def _ids(values, known: set[str], label: str) -> list[str]:
-    checked = _strings(values, label, 2 * MAX_RECORDS, 80)
+    checked = _strings(values, label, len(_EVIDENCE_TYPES) * MAX_RECORDS, 80)
     if len(checked) != len(set(checked)) or set(checked) - known:
         raise ValueError(f"{label} must contain unique IDs of existing evidence.")
     return checked
@@ -208,7 +225,7 @@ def _entries(entries, known: set[str], maximum_version: int) -> dict:
 
 
 def _all_ids(store: dict) -> list[str]:
-    return [record["id"] for key in ("samples", "feedback") for record in store[key]]
+    return [record["id"] for key in _EVIDENCE_TYPES for record in store.get(key, [])]
 
 
 def _covered(profiles: dict) -> set[str]:
@@ -249,8 +266,9 @@ def validate_collection(store) -> dict:
     if type(checked["learning_enabled"]) is not bool:
         raise ValueError("learning_enabled must be a boolean.")
     known = set()
-    for key in ("samples", "feedback"):
-        records = checked[key]
+    for key in _EVIDENCE_TYPES:
+        # The optional taste library keeps original schema-v1 collections intact.
+        records = checked.get(key, [])
         if not isinstance(records, list) or len(records) > MAX_RECORDS:
             raise ValueError(f"{key} must be a list of at most {MAX_RECORDS:,} records.")
         for record in records:
@@ -260,6 +278,11 @@ def validate_collection(store) -> dict:
                 if set(record) != {"id", "sha256", "text", "role", "destination", "label"}:
                     raise ValueError("Sample has missing or unsupported fields.")
                 expected = _sample(record["text"], record["role"], record["destination"], record["label"])
+            elif key == "taste":
+                fields = {"text", "direction", "destination", "reason", "label"}
+                if fields - set(record):
+                    raise ValueError("Taste entry is missing required fields.")
+                expected = _taste(**{k: record[k] for k in fields}, occurrence=record.get("occurrence"))
             else:
                 required = {"id", "kind", "destination", "reason", "prefer", "avoid"}
                 if required - set(record) or set(record) - (required | {"draft", "final", "occurrence"}):
@@ -321,6 +344,23 @@ def add_sample(store, text, *, role="authored", destination="general", label="")
     if any(existing["id"] == record["id"] for existing in checked["samples"]):
         return checked
     checked["samples"].append(record)
+    return _finish(checked)
+
+
+def add_taste(store, text, *, direction, reason, destination="general", label="") -> dict:
+    """Save one deliberately chosen example. Preserve changes of mind in order."""
+    checked = validate_collection(store)
+    record = _taste(text, direction, destination, reason, label)
+    entries = checked.setdefault("taste", [])
+    same_excerpt = [item for item in entries
+                    if item["destination"] == destination and item["text"] == text]
+    if same_excerpt and _feedback_body(same_excerpt[-1]) == _feedback_body(record):
+        return checked
+    prior = [item.get("occurrence", 1) for item in same_excerpt
+             if _feedback_body(item) == _feedback_body(record)]
+    if prior:
+        record = _taste(text, direction, destination, reason, label, occurrence=max(prior) + 1)
+    entries.append(record)
     return _finish(checked)
 
 
@@ -422,8 +462,9 @@ def forget_evidence(store, evidence_id) -> dict:
     _string(evidence_id, "Evidence ID", 80)
     if evidence_id not in set(_all_ids(checked)):
         return checked
-    for key in ("samples", "feedback"):
-        checked[key] = [record for record in checked[key] if record["id"] != evidence_id]
+    for key in _EVIDENCE_TYPES:
+        if key in checked:
+            checked[key] = [record for record in checked[key] if record["id"] != evidence_id]
     checked["profiles"] = {}
     checked["history"] = []
     if checked["profile_version"] == MAX_REVISION:

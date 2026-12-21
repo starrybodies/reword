@@ -78,7 +78,7 @@ Merge order is destination defaults, then `contexts.general`, then `contexts[cho
 }
 ```
 
-Optional `traits` records distilled semantic style observations. Allowed keys are `vocabulary`, `rhythm`, `openings`, `transitions`, `emotional_register` and `devices`; each value is a nonempty string of at most 120 characters. Use repeated evidence or explicit author preferences, not a personality diagnosis. A sample supplies style, never facts or experiences for another text. Store a profile or new feedback only when the writer authorizes it.
+Optional `traits` records distilled semantic style observations. Allowed keys are `vocabulary`, `rhythm`, `openings`, `transitions`, `emotional_register`, `devices`, `worldview`, `taste`, `reasoning`, `humor`, `restraint`, `structure`, `conviction` and `range`. Describe textual choices supported by the author’s evidence. Never infer beliefs or personal identity. Use short observations of a nonempty string of at most 120 characters. Use repeated evidence or explicit author preferences, not a personality diagnosis. A sample supplies style, never facts or experiences for another text. Store a profile or new feedback only when the writer authorizes it.
 
 ## Python API
 
@@ -95,7 +95,7 @@ author_card = compact_voice(profile, destination=resolved)
 
 `resolve_context(destination="auto", *, text="", audience="", purpose="", context="", preferences=None)` returns the canonical `destination`, complete `style`, `source` (`explicit`, `inferred` or `fallback`), `confidence` (`explicit`, `high` or `low`), a short `reason` and destination `guidance`. Confidence describes the resolution rule, not a calibrated probability. `preferences` accepts a profile's destination map, flat per-call style options, or both in one object. `validate_context_preferences(mapping)` validates the strict nested profile shape; flat options belong only to the resolver's per-call input. `validate_voice_traits(mapping)` validates traits.
 
-`compact_voice(profile, destination="general")` returns an author card containing all explicit preferences and avoid entries, structured traits and any useful fact-free sample surface observations. It does not reproduce sample events or invent traits. Pass a resolved context as `destination` when per-call style overrides are present; a destination string instead uses that profile's contexts. Derived lowercase, abbreviated or colloquial habits are omitted where the selected style disallows them. Distinctive rhythm and vocabulary should still carry into formal writing.
+`compact_voice(profile, destination="general", mode=None)` returns an author card containing all explicit preferences and avoid entries, up to six inferred traits selected for the mode and channel, and any useful fact-free sample surface observations. It does not reproduce sample events or invent traits. Pass a resolved context as `destination` when per-call style overrides are present; a destination string instead uses that profile's contexts. Derived lowercase, abbreviated or colloquial habits are omitted where the selected style disallows them. Distinctive rhythm and vocabulary should still carry into formal writing.
 
 When samples have no distilled traits, the card marks `needs_sample_context: true`. Keep those supplied samples separately as style-only input so the model can observe vocabulary, movement, openings and transitions; numeric or surface observations alone are not a voice. `compact_voice` does not silently learn or persist those observations. Existing explicit preferences are retained without truncation.
 

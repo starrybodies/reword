@@ -5,6 +5,8 @@ run Python 3.10+, and use a model for writing. Its Python helpers use the standa
 library; no package installation, API key or separate Reword service is needed.
 Your host's model access, permissions and normal data handling still apply.
 
+For a direct download, extract [Reword 1.0.0](https://reword.symbai.studio/downloads/reword-1.0.0.zip). Keep the reword folder intact. Preserve local changes and save personal collections separately before upgrading. The latest public build is also available [here](https://reword.symbai.studio/downloads/reword-latest.zip).
+
 Install it by cloning this repository into your host's skills folder, and update
 it with `git pull` from inside that folder. Keep personal voice stores outside
 the skill folder and outside public repositories.

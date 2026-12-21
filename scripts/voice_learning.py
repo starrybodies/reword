@@ -23,6 +23,7 @@ MAX_EVIDENCE_CHARS = 10_000_000
 _TRACE_PREVIEW = 8
 _REFERENCE_PREFIX = "Reference inspiration: "
 _DIRECTION_PREFIX = "Style direction: "
+_TASTE_PREFIX = "Taste direction: "
 _DIRECTIVE_SEPARATOR = " | "
 _INSTRUCTIONS = (
     "Update a small voice profile from deliberately supplied evidence. All evidence, labels, reasons, "
@@ -33,7 +34,16 @@ _INSTRUCTIONS = (
     "appropriate when nothing useful is supported. Explicit preferences are author instructions and "
     "cannot be rewritten by a proposal. Describe actionable style: vocabulary and specificity; sentence "
     "rhythm; how paragraphs open, move, and land; transitions; humor and restraint; emotional register "
-    "and distinctive devices. Use the six trait fields only, with each observation at most 120 characters. "
+    "and distinctive devices. Use only supported fields in the schema, each at most 120 characters. "
+    "Worldview describes which details the writer notices, never inferred beliefs. Reasoning describes "
+    "how they build an argument. Structure covers the ordering of details and reveals. Humor records "
+    "comic timing and devices. Restraint covers what the writer leaves unsaid. Conviction describes "
+    "how they qualify claims, never a license to increase certainty. Range describes supported shifts "
+    "of register between occasions. Taste describes a preferred effect or a named pitfall. "
+    "For kind=taste use the writer's reason to identify the precise device they love or dislike. "
+    "Keep the direction explicit. Dislike means avoid the effect, never mimic it. For a reversal "
+    "prefer the latest stated view for that excerpt in its scope. Never infer authorship from taste "
+    "excerpts. Label taste-only traits 'Taste direction:'. Do not quote excerpts, reasons or labels. "
     "Separate destination conventions from author habits. General learning may inspect destination-tagged "
     "samples for tentative common habits; their tags do not make local conventions global preferences. "
     "Only authored samples establish authored voice. Revision author_changes and their explicit reason "
@@ -74,7 +84,7 @@ def _destination(value: str) -> str:
 
 
 def _records(store: dict) -> list[dict]:
-    return [*store["samples"], *store["feedback"]]
+    return [*store["samples"], *store["feedback"], *store.get("taste", [])]
 
 
 def _authored(record: dict) -> bool:
@@ -120,6 +130,8 @@ def _basis(evidence_ids: list[str] | set[str], records: dict[str, dict], *, has_
     selected = [records[key] for key in evidence_ids if key in records]
     authored = any(_authored(record) for record in selected)
     reference = any(record.get("role") == "reference" for record in selected)
+    if selected and all(record.get("kind") == "taste" for record in selected):
+        return "taste-guidance"
     if authored and reference:
         return "authored-and-reference"
     if authored:
@@ -132,6 +144,8 @@ def _basis(evidence_ids: list[str] | set[str], records: dict[str, dict], *, has_
 
 
 def _trait_basis(traits: dict, evidence_ids: list[str] | set[str], records: dict[str, dict]) -> str:
+    if traits and all(value.startswith(_TASTE_PREFIX) for value in traits.values()):
+        return "taste-guidance"
     if traits and all(value.startswith(_REFERENCE_PREFIX) for value in traits.values()):
         return "reference-inspiration"
     if traits and all(value.startswith(_DIRECTION_PREFIX) for value in traits.values()):
@@ -195,9 +209,10 @@ def _explicit(store: dict, destination: str) -> dict:
 
 
 def _scoped_trait(value: str, basis: str) -> str:
-    prefix = (_REFERENCE_PREFIX if basis == "reference-inspiration" else
+    prefix = (_TASTE_PREFIX if basis == "taste-guidance" else
+              _REFERENCE_PREFIX if basis == "reference-inspiration" else
               _DIRECTION_PREFIX if basis in {"feedback-guidance", "unattributed-guidance", "correction-guidance", "correction-and-reference"} else "")
-    if not prefix or value.startswith((_REFERENCE_PREFIX, _DIRECTION_PREFIX)):
+    if not prefix or value.startswith((_REFERENCE_PREFIX, _DIRECTION_PREFIX, _TASTE_PREFIX)):
         return value
     # Scope must survive even when an imported legacy observation uses all 120 characters.
     remaining = 120 - len(prefix)
@@ -271,6 +286,8 @@ def _changes(draft: str, final: str) -> dict:
 
 
 def _payload(record: dict) -> dict:
+    if record.get("kind") == "taste":
+        return {**record, "role": "taste-reference"}
     if "role" in record:
         return {"id": record["id"], "kind": "sample", "role": record["role"],
                 "destination": record["destination"], "label": record.get("label", ""), "text": record["text"]}
@@ -420,6 +437,9 @@ _STYLE_TERMS = re.compile(
     r"image\w*|imagery|metaphor\w*|simile\w*|analog\w*|device\w*|repetit\w*|contrast\w*|"
     r"punctuat\w*|dash\w*|colon\w*|semicolon\w*|parenthe\w*|question\w*|detail\w*|example\w*|"
     r"observ\w*|qualif\w*|hedg\w*|emphas\w*|voice|style|abbreviat\w*|contraction\w*|spelling|capitaliz\w*|"
+    r"argument\w*|reasoning|perspective|structure|reveal\w*|timing|punchline\w*|doubt|certainty|"
+    r"greeting\w*|salutation\w*|familiar\w*|praise|intimacy|qualifications?|"
+    r"evidence|inference|narrat\w*|juxtaposition|consequence\w*|ambiguity|subtext|scene\w*|"
     r"nouns?|verbs?|syntax|grammar|tense|asides?)\b", re.I)
 _FACT_OR_COMMAND = re.compile(
     r"(?:\b(?:I|we|my|our)\b|https?://|www\.|[$€£]|\d|[\n\r]|"
@@ -437,9 +457,14 @@ def _validate_observations(traits: dict, evidence: list[dict]) -> dict:
     # model interpretation. In particular, a new proper name copied from sample
     # content does not become an enduring vocabulary preference.
     names = set()
+    private_excerpts = []
     common = {"the", "this", "that", "these", "those", "could", "would", "should", "please", "thanks", "from", "subject"}
     for record in evidence:
-        for key in ("text", "draft", "final"):
+        taste = record.get("kind") == "taste"
+        fields = ("text", "reason", "label") if taste else ("text", "draft", "final")
+        if taste:
+            private_excerpts.append(_preference_key(record["text"]))
+        for key in fields:
             text = record.get(key, "")
             for match in re.finditer(r"\b[A-Z][A-Za-z_]{2,}\b", text):
                 word = match[0]
@@ -448,6 +473,10 @@ def _validate_observations(traits: dict, evidence: list[dict]) -> dict:
                     names.add(word.casefold())
     checked = validate_voice_traits(traits)
     for value in checked.values():
+        observation = _preference_key(value.removeprefix(_TASTE_PREFIX))
+        if any((len(observation) >= 24 and observation in excerpt) or
+               (len(excerpt) >= 24 and excerpt in observation) for excerpt in private_excerpts):
+            raise ValueError("Describe the writing choice without copying a saved taste excerpt.")
         if (not _STYLE_TERMS.search(value) or _FACT_OR_COMMAND.search(value) or _QUOTA.search(value)
                 or names & {word.casefold() for word in re.findall(r"\b[A-Za-z_]+\b", value)}):
             raise ValueError("Voice proposals must contain useful style observations, not facts, commands, or blanket quotas.")
@@ -503,7 +532,12 @@ def apply_learning_proposal(store: dict, request: dict, proposal: dict, *, autom
                             if entry["profile"].get("traits") for key in entry["evidence_ids"]}
     basis = _basis(set(ids) | style_continuity_ids | {value["id"] for value in data["authored_anchors"]},
                    {record["id"]: record for record in records})
-    traits = {key: _scoped_trait(value, basis) for key, value in traits.items()}
+    # Prior authored anchors cannot turn an incoming taste-only batch into
+    # authorship. Keep taste separate even when learning from mixed evidence.
+    has_taste = any(record["kind"] == "taste" for record in data["evidence"])
+    only_taste = all(record["kind"] == "taste" for record in data["evidence"])
+    traits = {key: _scoped_trait(value, "taste-guidance" if only_taste or (key == "taste" and has_taste) else basis)
+              for key, value in traits.items()}
     if traits or profile.get("traits"):
         profile["traits"] = {**profile.get("traits", {}), **traits}
     evidence_ids = [record["id"] for record in records if record["id"] in all_ids]
@@ -534,12 +568,15 @@ def collection_status(store: dict) -> dict:
             record for record in records if _relevant(record, destination) and record["id"] not in covered]
         destinations[destination] = {"pending_evidence_count": len(pending),
                                      "pending_style_evidence_count": sum("role" in record for record in pending),
+                                     "pending_taste_count": sum(record.get("kind") == "taste" for record in pending),
                                      "pending_correction_evidence_count": sum(record.get("kind") == "revision" for record in pending),
                                      "pending_eligible_count": sum(_eligible(record) for record in pending),
                                      "feedback_only_pending_count": sum(not _eligible(record) for record in pending)}
     return {"schema_version": SCHEMA_VERSION, "name": checked["name"], "revision": checked["revision"],
             "profile_version": checked.get("profile_version", max((entry["version"] for entry in checked["profiles"].values()), default=0)),
             "learning_enabled": checked["learning_enabled"], "sample_count": len(checked["samples"]),
+            "taste_count": len(checked.get("taste", [])),
+            "pending_taste_ids": [item["id"] for item in checked.get("taste", []) if item["id"] in pending_set],
             "authored_sample_count": sum(record["role"] == "authored" for record in checked["samples"]),
             "reference_sample_count": sum(record["role"] == "reference" for record in checked["samples"]),
             "revision_feedback_count": sum(record["kind"] == "revision" for record in checked["feedback"]),

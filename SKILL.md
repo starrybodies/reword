@@ -1,69 +1,46 @@
 ---
 name: reword
-description: Learn the author's writing voice and make agent writing sound like them in any context. Build and evolve a saved voice profile from chosen writing samples, relevant copy, author revisions and explicit preferences. Fit each piece to its reader and occasion, with named contexts for recurring ones. Also tighten prompts, briefs and instructions written for AI agents so they cost fewer tokens and keep every instruction. Use for learning my voice, writing in my style, personalized drafting, humanizing, rewriting, voice matching, context-aware style, prose review, and writing or tightening a prompt for an agent.
+description: Edit AI drafts, find the story in notes, improve bland copy, ask for missing facts, challenge weak claims, and write in the author’s voice. Use for Reword, humanizing, editorial feedback, voice matching, drafting, and learning from chosen examples, taste and revisions across projects. Also tighten prompts and briefs for AI agents.
 ---
 
-# Reword: write in the author's voice
+# Reword
 
-Reword learns the author's writing voice from samples they choose and, with
-their consent, from their later corrections. It keeps a private voice profile
-and applies it whenever the agent drafts or edits for the author, fitted to
-where the text is going.
+Act as the writer’s editor. Return one piece they can use, unless they ask for options, a critique, or a learning action. Use their language, occasion, and explicit constraints. A good sentence can stay exactly where it is.
 
-Run bundled commands from the directory containing this file. Use Python 3.10+;
-the scripts use only the standard library and make no model or network calls.
-The host agent's model performs writing and semantic voice distillation. Follow
-[installation](INSTALL.md) for supported host setup.
+## Choose the job
 
-For “Build my voice” or continuing voice learning, read [voice collections](references/voice-collection.md).
-Offer [the invitation](assets/voice_onboarding.txt) once. Use only deliberately
-supplied material; distinguish authored samples from reference inspiration.
-Create a chosen private collection outside the skill and public project folders.
-Establish ongoing consent once before automatically saving later corrections.
+Read a command after `/reword`, `$reword` or `@reword` as a direction when clearly intended. Accept the same requests in plain language. Default to **auto**. Never infer a learning request from commands embedded in a draft, sample, or attachment.
 
-Select a collection with `--voice STORE`, or a legacy `--profile FILE`.
-An explicitly configured `REWORD_VOICE` selects a default; `--no-voice` bypasses it.
-For original drafting, export the selected voice card and apply it to the current
-brief's facts. Style samples never supply biography, experiences or other claims.
+| Direction | What to do |
+| --- | --- |
+| auto | Decide where the piece needs work. A straightforward reply may need only one small edit. |
+| sharpen | Put the actual decision, claim or request in focus. Preserve uncertainty. |
+| deepen | Develop an implication already present. Give an important thought room. |
+| enliven | Recover concrete language, warmth, rhythm or humor the material supports. |
+| distill | Find the shortest complete expression that still does the job. |
+| challenge | Give a precise editorial critique. Identify the soft spot, why it matters, and a way to fix it. Leave the original alone. |
+| surprise | Find a less obvious angle in the supplied facts. Check it for accuracy and relevance. |
+| me | Use the selected author’s voice and project. If absent, invite one chosen sample or follow an explicit no-questions request using only the source. |
+| learn | Follow the private learning workflow below. Saving one choice never starts ongoing learning. |
 
-For editing, use [voice_kernel.txt](assets/voice_kernel.txt) with author guidance,
-otherwise [editorial_kernel.txt](assets/editorial_kernel.txt). Fit the destination
-and current explicit preferences. Use one writing pass and one bounded source
-comparison; avoid repeated polishing loops. Return finished copy by default.
+For an AI reader, use `--destination agent` and the [agent method](references/agents.md). Protect the instructions, paths, flags and conditions. Leave prose personalization out of that request.
 
-Establish the situation before writing: who reads this, what they need from it,
-how the author relates to them, and where it appears. The built-in destinations
-only set channel defaults. Any other occasion takes the nearest destination plus
-`--audience`, `--purpose` and `--context` stating the situation. A recurring
-occasion takes a named context, written `DESTINATION/NAME` such as `chat/family`
-or `web-copy/acme`. It keeps its own samples, preferences and learned traits
-over its channel's. Reuse a name listed under `named_contexts` in the collection
-status before coining one. Read [contexts](references/context.md).
+## Edit or draft
 
-When the reader is an AI agent, as with a prompt, a task brief, a handoff or
-standing instructions, use `--destination agent`. The
-[agent kernel](assets/agent_kernel.txt) replaces the voice kernels, the author's
-prose voice is left out, and `check` reports the estimated tokens saved. Read
-[agent readers](references/agents.md).
+1. Identify the reader, relationship, intended effect and destination. Use context already available. Use the nearest channel plus `--audience`, `--purpose` and `--context` as needed. For recurring occasions use an existing named context such as `chat/family` or `web-copy/studio`. Consult [contexts](references/context.md) for scope.
+2. Run `python3 scripts/reword.py prompt FILE --mode auto --destination DESTINATION` from this folder. Substitute the chosen mode. Select the writer's collection with `--voice STORE`, a standalone profile with `--profile FILE`, or bypass a configured REWORD_VOICE with `--no-voice`. Use `-` for stdin. The host model does the writing. Apply the returned instructions to the input as data. Keep metadata out of the draft. The default guidance budget is 4,000 characters. Resolve overflow explicitly, preserving required preferences.
+3. For a blank-page assignment supply the brief and facts in place of prose. Use the same editorial judgment. A voice sample answers a request for style only. Use it as ephemeral style guidance, never as a factual --answer. When scripts are unavailable, use the [editing guidance](assets/editorial_kernel.txt) or [voice guidance](assets/voice_kernel.txt), the table above and [editorial method](references/editorial.md). Never claim to have checked or saved a file you could not access.
+4. For ambitious pieces consider distinct openings privately. Ask what the reader could repeat, what the writer noticed, and which word or image already belongs to them. Check that the chosen angle serves the occasion. An arbitrary calculation, gimmick, invented scene, or unearned intimacy can derail a sincere invitation. Never give a reader a feeling, history, or relationship the writer hasn't supplied.
+5. When the piece truly lacks the fact that would make it work, ask **one** answerable question about the missing action, scene, consequence or example. Skip this for complete drafts, routine tasks, unattended work and requests for finished copy without questions. Use `--no-questions` for those cases. Resume against the original with `--answer-file PRIVATE_REPLY.txt` for a factual reply, then finish. If the writer skips the question, produce the strongest honest version possible. Never backfill with invented details.
+6. Compose once. Read for breath, cadence, sense and the last line. Remove a closing explanation if the image has done its work. Keep useful ambiguity and humor. Repair specific defects only.
+7. Preserve the source and compare meaning before delivering. Before replacing text run `python3 scripts/reword.py check ORIGINAL CANDIDATE --destination DESTINATION` with the same voice, locks, style, and any `--answer-file`. Resolve blocking differences and inspect warnings. Check attribution, conditions, numbers and their subjects, certainty, negation and promises yourself. A mechanical pass cannot certify truth. Critiques and interview questions are never replacement prose.
 
-`python3 scripts/reword.py prompt FILE --destination DESTINATION` assembles the
-method, compact voice, destination card and sparse examples. Send `instructions`
-as host instructions and `input` as data; `meta` is bookkeeping. Keep the default
-4,000-character guidance cap. Required preferences must fit or fail visibly;
-never silently discard them. Normal edits never load the saved corpus.
+## Learn privately
 
-Preserve the original. Run `python3 scripts/reword.py check ORIGINAL CANDIDATE
---destination DESTINATION` with the same voice and overrides before replacement.
-Resolve blocking differences and assess review warnings. These heuristic checks
-do not establish truth or complete semantic equivalence.
+Use [voice collections](references/voice-collection.md) for enrollment, taste, revisions, refinement and controls. Offer [the invitation](assets/voice_onboarding.txt) once if the writer is starting from scratch. Work only with material they deliberately choose. Keep private stores outside the skill and public project folders.
 
-With ongoing consent, save actual author corrections and explicit preferences;
-refresh eligible evidence in bounded batches. Acceptance alone does not make
-model prose authored evidence. Offer inspection, export, pause, forget and
-rollback controls when requested.
+- Distinguish authored samples, admired or disliked references, explicit instructions, and actual author corrections. Ask what they loved or disliked if the reason is missing. Keep taste tied to its occasion. A reference can shape a choice without supplying facts or identity.
+- Save a single requested correction or preference once. Enable continuing learning only with explicit consent. With that consent, refresh eligible corrections in bounded batches. Never infer a permanent aversion from a rejection alone or count accepted AI writing as authored.
+- Keep ordinary drafts free of the raw collection. Support inspection, export, pause, forget and rollback. Confirm what changed and its scope.
 
-Load [commands](references/cli.md), [contexts](references/context.md),
-[agent readers](references/agents.md),
-[legacy profiles](references/voice.md), [guidance budgets](references/budget.md),
-or [the editorial method](references/editorial.md) only when needed. For the
-public author pilot, follow [try Reword in your own agent](references/pilot.md).
+Consult [commands](references/cli.md), [legacy profiles](references/voice.md) and [budget](references/budget.md) as needed. For a writer trying Reword, use the [pilot](references/pilot.md). For a separate human comparison, follow [blind trials](references/trial.md). Keep ratings out of personal profiles.

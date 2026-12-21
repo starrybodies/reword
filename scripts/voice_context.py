@@ -22,7 +22,31 @@ STYLE_CHOICES = {
     "abbreviations": ("preserve", "familiar", "avoid"),
     "contractions": ("preserve", "natural", "avoid"),
 }
-TRAIT_FIELDS = ("vocabulary", "rhythm", "openings", "transitions", "emotional_register", "devices")
+TRAIT_FIELDS = ("vocabulary", "rhythm", "openings", "transitions", "emotional_register", "devices",
+                "worldview", "taste", "reasoning", "humor", "restraint", "structure", "conviction", "range")
+
+# Select whole learned observations, never trim or rank an author's directives.
+_MODE_TRAITS = {
+    "light": ("vocabulary", "rhythm", "restraint"),
+    "sharpen": ("conviction", "reasoning", "vocabulary"),
+    "deepen": ("worldview", "reasoning", "structure"),
+    "enliven": ("humor", "devices", "rhythm"),
+    "distill": ("restraint", "structure", "conviction"),
+    "challenge": ("reasoning", "conviction", "worldview"),
+    "surprise": ("worldview", "openings", "devices"),
+    "me": ("range", "rhythm", "vocabulary"),
+    "deep": ("structure", "transitions", "reasoning"),
+}
+_CHANNEL_TRAITS = {
+    "essay": ("worldview", "structure", "rhythm", "transitions", "devices"),
+    "email": ("restraint", "emotional_register", "conviction", "openings", "vocabulary"),
+    "web-copy": ("openings", "structure", "conviction", "vocabulary", "restraint"),
+    "linkedin": ("openings", "reasoning", "conviction", "range", "rhythm"),
+    "cover-letter": ("reasoning", "conviction", "structure", "range", "vocabulary"),
+    "chat": ("humor", "range", "emotional_register", "rhythm", "vocabulary"),
+}
+_CHANNEL_TRAITS["text-message"] = _CHANNEL_TRAITS["chat"]
+
 _ALIASES = {
     "text": "text-message", "sms": "text-message", "text-messages": "text-message",
     "messaging": "chat", "instant-message": "chat", "dm": "chat",
@@ -363,11 +387,24 @@ def _sample_habits(samples: list[str], style: Mapping) -> list[str]:
     return habits
 
 
-def compact_voice(profile: Mapping | None, destination: str | Mapping = "general") -> dict:
+def _working_traits(traits: dict, destination: str, mode: str | None) -> dict:
+    if mode is None or len(traits) <= 6:
+        return traits
+    channel = _CHANNEL_TRAITS.get(base_destination(destination),
+                                  ("worldview", "rhythm", "range", "reasoning", "restraint"))
+    priority = ("taste", *_MODE_TRAITS.get(mode, ()), *channel, *TRAIT_FIELDS)
+    selected = [key for key in dict.fromkeys(priority) if key in traits][:6]
+    return {key: traits[key] for key in selected}
+
+
+def compact_voice(profile: Mapping | None, destination: str | Mapping = "general",
+                  *, mode: str | None = None) -> dict:
     """Distill an author card without new facts, raw sample events, I/O or learning.
 
     Pass the resolved context as ``destination`` to honor per-call style overrides;
     a destination string instead uses that profile's context preferences.
+    With a writing mode, fit the six most relevant learned traits to the task.
+    Inspection and export (no mode) retain the complete set.
     """
     if profile is None:
         return {}
@@ -391,7 +428,9 @@ def compact_voice(profile: Mapping | None, destination: str | Mapping = "general
             result["apply"] = "Honor these explicit preferences. The author's prose voice does not apply to an agent reader."
         return result
     if traits:
-        result["traits"] = traits
+        result["traits"] = _working_traits(traits, resolved["destination"], mode)
+        if len(result["traits"]) < len(traits):
+            result["traits_deferred"] = [key for key in traits if key not in result["traits"]]
     habits = _sample_habits(fields["samples"], resolved["style"])
     if habits:
         result["sample_habits"] = habits

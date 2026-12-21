@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Writer’s reading room</title>
+<style>
+:root{color-scheme:light dark;--paper:#f7f7f5;--ink:#20211f;--quiet:#555753;--line:#caccC6;--panel:#fff;--accent:#c5ff32}
+@media(prefers-color-scheme:dark){:root{--paper:#171815;--ink:#f3f3ef;--quiet:#b1b4ad;--line:#444640;--panel:#222320}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:auto;padding:1rem clamp(1rem,4vw,3.5rem) 5rem}
+header,nav,.row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding:1rem 0;margin-bottom:2rem}
+header,small,h2,.pill,button{font:500 .89rem/1.4 ui-monospace,"SFMono-Regular",Consolas,monospace}
+header b:before{content:"";display:inline-block;width:.74rem;height:.74rem;margin-right:.7rem;background:var(--accent);box-shadow:0 0 0 1px #0002}
+h1{font:500 clamp(2rem,5vw,3.2rem)/1.08 Georgia,serif;letter-spacing:-.025em;margin:.2em 0 .6em;text-wrap:balance}
+h2{margin:0 0 .75rem;color:var(--quiet)}
+p{margin:.6rem 0 1rem;max-width:66ch}
+small{color:var(--quiet)}
+.box{max-width:43rem;margin:7vh auto}
+.rule{margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.note{color:var(--quiet)}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards,.ratings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;margin:1.25rem 0}
+article{background:var(--panel);border:1px solid var(--line);border-radius:.4rem;padding:clamp(1rem,3vw,1.5rem)}
+article .prose{font:1.22rem/1.55 Georgia,serif}
+summary{cursor:pointer;min-height:42px;overflow-wrap:anywhere}
+button,.pill,.file{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:.65rem 1rem;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:.38rem}
+button.main,.pill:has(input:checked){border-color:#709800;background:var(--accent);color:#171915}
+:focus-visible,.pill:focus-within,.file:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.pill:hover,button:hover,.file:hover{border-color:var(--ink)}
+.pill input,.file input{position:absolute;width:1px;height:1px;opacity:0}
+button[disabled]{cursor:not-allowed;opacity:.5}
+fieldset{min-width:0;margin:0;padding:.9rem 0;border:none;border-top:1px solid var(--line)}
+legend{padding:0 .6rem 0 0;font-weight:600}
+.row{gap:.45rem}
+nav{padding-top:1rem}
+nav .main{margin-left:auto}
+textarea{font:inherit;width:100%;min-height:8rem;resize:vertical;color:var(--ink);background:var(--panel);padding:.8rem;border:1px solid var(--line);border-radius:.4rem}
+.check{display:flex;gap:.65em;align-items:flex-start;margin:1.5rem 0}
+.check input{min-width:20px;min-height:20px;accent-color:#486500}
+[hidden]{display:none!important}
+#status{margin:.5rem auto;padding:.5rem 0;max-width:43rem;color:var(--quiet)}
+#status:empty{display:none}
+@media(max-width:700px){.cards,.ratings{grid-template-columns:minmax(0,1fr);gap:.6rem}.pill{padding:.65rem .72rem}header{margin-bottom:1.3rem}.box{margin-top:3vh}article .prose{font-size:1.13rem}nav .main{margin-left:0}nav{gap:.45rem}}
+</style>
+<main>
+<header><b>Reading room</b><span id="progress">Private copy</span></header>
+<div id="page"></div>
+<p role="status" id="status"></p>
+<noscript>This offline comparison requires JavaScript.</noscript>
+</main>
+<script type="application/json" id="packet">null</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("packet").textContent);
+const page=document.getElementById("page"),progress=document.getElementById("progress"),statusLine=document.getElementById("status");
+let index=0,ballot=null,recall={},saved=false;
+const votes={},pref={A:"A",B:"B",tie:"Tie",neither:"Neither"};
+const edit={none:"None",light:"Light",heavy:"Heavy",rewrite:"Rewrite"};
+const fact={clear:"None",minor:"Minor",major:"Major",unsure:"Unsure"};
+const metrics={publish:pref,voice:{...pref,unsure:"Unsure"},idea:pref,edit_A:edit,fact_A:fact,edit_B:edit,fact_B:fact};
+function el(tag,text,cls,parent=page){
+  const n=document.createElement(tag);if(text!==undefined)n.textContent=text;
+  if(cls)n.className=cls;parent.append(n);return n;
+}
+function button(text,action,cls,parent){
+  const b=el("button",text,cls,parent);b.type="button";b.onclick=action;return b;
+}
+function begin(title,step,compact=false){
+  page.replaceChildren();page.className=compact?"box":"";statusLine.textContent="";progress.textContent=step;
+  const h=el("h1",title);h.tabIndex=-1;h.focus({preventScroll:true});window.scrollTo(0,0);
+}
+function message(text){statusLine.textContent=text;statusLine.scrollIntoView({block:"nearest"})}
+function confirmHuman(){
+  const label=el("label",undefined,"check"),input=el("input",undefined,"",label);input.type="checkbox";
+  el("span","I’m the assigned writer. These are my own judgments, made without an AI reviewer.",undefined,label);
+  return input;
+}
+function group(parent,name,title,choices,entry){
+  const set=el("fieldset",undefined,undefined,parent);
+  el("legend",title,undefined,set);const row=el("div",undefined,"row",set);
+  for(const [value,text] of Object.entries(choices)){
+    const label=el("label",undefined,"pill",row),radio=el("input",undefined,undefined,label);
+    radio.type="radio";radio.name=name;radio.checked=entry[name]===value;radio.value=value;
+    radio.onchange=()=>{entry[name]=value;statusLine.textContent=""};
+    el("span",text,undefined,label);
+  }
+}
+function cards(pair){
+  const container=el("div",undefined,"cards");
+  for(const side of ["A","B"]){
+    const card=el("article",undefined,undefined,container);
+    el("h2","Draft "+side,undefined,card);el("div",pair[side],"prose",card);
+  }
+}
+function home(){
+  begin("Which would you put your name on?",data.pairs.length+" comparisons",true);
+  el("p","Read two drafts for each piece you wrote. Their order changes at random. Give equally good drafts a tie and choose Neither if you’d reject both.");
+  el("p","This file contains private writing. It works offline. Your answers stay in memory until you download them. The ratings file leaves out the writing and has a code linking it to your assignment.","note");
+  button("Read the first pair",()=>review(0),"main");
+  el("h2","Returning tomorrow?","rule");
+  el("p","Before rereading the drafts, load yesterday’s ratings here. Return between 20 and 48 hours after your first reading.");
+  const label=el("label","Open your ratings file","file"),input=el("input",undefined,undefined,label);
+  input.type="file";input.accept=".json,application/json";
+  input.onchange=async()=>{const file=input.files[0];if(!file)return;
+    try{if(file.size>2000000)throw Error();resume(JSON.parse(await file.text()))}
+    catch{message("Choose the original first-day ratings file for this reading room.")}input.value="";
+  };
+}
+function review(i){
+  index=i;const p=data.pairs[i];
+  begin("Read both drafts.",(i+1)+" of "+data.pairs.length);
+  el("p",p.brief,"prose");
+  el("h2","Original");el("div",p.source,"prose note");cards(p);
+  const values=votes[p.pair]==="skip"?{}:(votes[p.pair]||{});votes[p.pair]=values;
+  group(page,"publish","Which would you publish or send?",pref,values);
+  group(page,"voice","Which sounds more like you?",metrics.voice,values);
+  group(page,"idea","Which makes the idea more interesting?",pref,values);
+  const marks=el("div",undefined,"ratings");
+  for(const side of ["A","B"]){
+    const col=el("div",undefined,undefined,marks);
+    group(col,"edit_"+side,side+" · How much editing is left?",edit,values);
+    group(col,"fact_"+side,side+" · Any change to the facts?",fact,values);
+  }
+  const nav=el("nav");
+  if(i>0)button("Back",()=>{votes[p.pair]=values;review(i-1)},"",nav);
+  function next(){if(i+1<data.pairs.length)review(i+1);else finish(false)}
+  button("Skip this pair",()=>{votes[p.pair]="skip";next()},"",nav);
+  button(i+1===data.pairs.length?"Review answers":"Next pair",()=>{
+    const missing=Object.keys(metrics).find(k=>!values[k]);
+    if(missing){message("Answer each question or skip this pair.");page.querySelector('[name="'+missing+'"]').focus();return}
+    votes[p.pair]=values;next();
+  },"main",nav);
+}
+function finish(tomorrow){
+  const n=tomorrow?Object.keys(recall).length:Object.values(votes).filter(x=>x!=="skip").length;
+  begin("Ready to save?",tomorrow?"Next-day recall":"First reading",true);
+  el("p",n+" of "+data.pairs.length+" pairs rated. Your file contains choices, timestamps and the assignment code. You decide whether to share it with the organizer.");
+  if(!tomorrow&&n)el("p","Keep this page as a file. Open it tomorrow and load your saved ratings before looking at either draft.","note");
+  const attest=confirmHuman(),nav=el("nav");
+  if(!tomorrow)button("Go back",()=>review(index),"",nav);
+  button("Save my ratings",()=>{
+    if(!attest.checked)return message("Confirm these are your own judgments before saving.");
+    const now=new Date().toISOString();
+    if(tomorrow){
+      if(Date.parse(now)-Date.parse(ballot.reviewed)>48*3600000)return message("The recall window has passed. Your first ratings remain valid.");
+      ballot.recall={recorded:now,choices:recall};
+    }else ballot={schema:data.schema,judge_type:"human",attested:true,packet:data.packet,reviewed:now,votes,recall:null};
+    begin("Keep your copy.",tomorrow?"Recall saved":"First reading complete",true);
+    el("p",tomorrow?"This download also contains your original ratings. Send the new file to the organizer through your agreed private channel.":"Your ratings download includes no prose. Send it through the agreed private channel. Keep it for tomorrow’s reading.");
+    el("p","Nothing is submitted automatically.","note");
+    function download(){
+      const link=el("a");const url=URL.createObjectURL(new Blob([JSON.stringify(ballot)],{type:"application/json"}));
+      link.download="ratings-"+data.packet+(tomorrow?"-recall":"")+".json";link.href=url;link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }
+    button("Download again",download,"main");download();saved=true;
+  },"main",nav);
+}
+function exact(obj,keys){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)||Object.keys(obj).length!==keys.length||!keys.every(k=>Object.hasOwn(obj,k)))throw Error();
+}
+function resume(obj){
+  exact(obj,["schema","judge_type","attested","packet","reviewed","votes","recall"]);
+  exact(obj.votes,data.pairs.map(p=>p.pair));
+  if(typeof obj.reviewed!=="string"||new Date(obj.reviewed).toISOString()!==obj.reviewed)throw Error();
+  if(obj.schema!==data.schema||obj.packet!==data.packet||obj.judge_type!=="human"||obj.attested!==true||obj.recall!==null)throw Error();
+  const hours=(Date.now()-Date.parse(obj.reviewed))/3600000;
+  if(!Number.isFinite(hours))throw Error();
+  if(hours<20)return message("Recall opens at "+new Date(Date.parse(obj.reviewed)+20*3600000).toLocaleString()+".");
+  if(hours>48)return message("The recall window has passed. Your first ratings remain valid.");
+  const active=data.pairs.filter(p=>obj.votes[p.pair]!=="skip");
+  if(!active.length)return message("Every pair was skipped. There’s nothing to recall.");
+  for(const p of active){
+    const vote=obj.votes[p.pair];exact(vote,Object.keys(metrics));
+    for(const [name,options] of Object.entries(metrics))if(typeof vote[name]!=="string"||!Object.hasOwn(options,vote[name]))throw Error();
+  }
+  ballot=obj;remember(0,active);
+}
+function remember(i,active){
+  const p=active[i];begin("What stayed with you?",(i+1)+" of "+active.length+" · Recall",true);
+  el("h2",p.cue);
+  const label=el("label","Write a phrase or idea you remember from yesterday. It stays on this screen and is never exported.");
+  const note=el("textarea",undefined,undefined,label);note.autocomplete="off";
+  function next(choice){recall[p.pair]=choice;if(i+1<active.length)remember(i+1,active);else finish(true)}
+  const nav=el("nav");button("Nothing comes to mind",()=>next("neither"),"",nav);
+  button("Compare my memory",()=>{
+    if(!note.value.trim())return message("Write what you remember or choose Nothing comes to mind.");
+    nav.remove();statusLine.textContent="";note.readOnly=true;page.className="";cards(p);
+    const choice={};group(page,"which","Where did that phrase or idea appear?",{A:"A",B:"B",both:"Both",neither:"Neither"},choice);
+    button("Continue",()=>choice.which?next(choice.which):message("Choose a match first."),"main");
+  },"main",nav);
+}
+window.addEventListener("beforeunload",e=>{if(!saved&&(Object.keys(votes).length||Object.keys(recall).length)){e.preventDefault();e.returnValue=""}});
+if(data)home();else begin("Open your assigned reading room.","Template",true);
+</script>
+</html>

@@ -4,7 +4,7 @@ Use the installed skill in your own harness and with your own model. This pilot
 collects your experience of using Reword, not a blind comparison or evidence of
 superiority over another tool. A formal comparison can follow separately.
 
-1. Follow [INSTALL.md](../INSTALL.md). Confirm version `0.5.2`, then invoke
+1. Follow the setup guide at [Reword](https://reword.symbai.studio/#install). Confirm version `1.0.0`, then invoke
    `/reword` in Claude Code, `$reword` in Codex, or select Reword with `@` in a
    supported ChatGPT skill interface.
 2. Supply three deliberately chosen pieces that you wrote. Pick pieces that
@@ -25,8 +25,7 @@ superiority over another tool. A formal comparison can follow separately.
    Use the refreshed guide on a short follow-up. Saving this one correction
    does not require enabling ongoing learning. Enable that separately only if
    you want it.
-6. Return the concise feedback below through the feedback route offered by the
-   site. Keep the actual writing and voice collection private.
+6. Share concise feedback through [the pilot form](https://reword.symbai.studio/test#feedback). Keep the actual writing and voice collection private.
 
 Suggested starting request:
 
@@ -39,7 +38,7 @@ Suggested starting request:
 ## Feedback
 
 ```text
-Reword version: 0.5.2
+Reword version: 1.0.0
 Harness and version:
 Model (as shown in the harness):
 Installation issues, or "none":
@@ -52,3 +51,8 @@ Report what you observed, including uncertainty. Do not invent ratings,
 comparisons or test results. Share no samples, drafts, names or confidential
 details merely to explain a rating. For voice controls and consent, see
 [voice collections](voice-collection.md).
+
+
+## Comparative study
+
+Volunteers may [join the reader study](https://reword.symbai.studio/test#study) separately. A signup records permission for the study organizer to contact a volunteer. It counts as neither a completed task nor a preference vote. For blinded ballots, use the [private trial workflow](trial.md). Keep contact information separate from anonymized case IDs. Keep real drafts and ratings out of repositories.

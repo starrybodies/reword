@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "examples": [
     {
       "id": "text-meeting",
@@ -57,8 +57,8 @@
       "genres": ["general", "professional"],
       "rules": ["generic-celebration", "stacked-hedge"],
       "before": "I'm thrilled to announce that I helped the support team test the new inbox. It could potentially reduce handoffs.",
-      "after": "I'm thrilled to share that I helped the support team test the new inbox. It could reduce handoffs.",
-      "reason": "Retain the real excitement, supporting role, and uncertainty; remove only the duplicate hedge."
+      "after": "I helped the support team test the new inbox. It could reduce handoffs!",
+      "reason": "Give the writer credit for testing. Keep the hope of fewer handoffs distinct from a result."
     },
     {
       "id": "linkedin-specific-lesson",
@@ -103,7 +103,7 @@
       "genres": ["general", "professional"],
       "rules": ["empty-staging", "inflated-significance"],
       "before": "In today's fast-paced world, I bring a diverse skill set. I have edited interviews and helped maintain the release calendar.",
-      "after": "My experience includes editing interviews and helping maintain the release calendar.",
+      "after": "I’ve edited interviews and helped keep the release calendar up to date.",
       "reason": "The supplied work demonstrates the range. Invent no clients, results, years of experience, or ownership."
     },
     {
@@ -295,8 +295,8 @@
       "genres": ["general", "professional"],
       "rules": ["generic-celebration", "inflated-significance"],
       "before": "We're excited to announce a groundbreaking innovation. Starting Monday, teams on the free plan can export CSV files.",
-      "after": "We're excited to announce that teams on the free plan can export CSV files starting Monday.",
-      "reason": "Put the excitement beside the actual capability. Preserve the audience, format, ability, and start date."
+      "after": "Starting Monday, teams on the free plan can export CSV files.",
+      "reason": "Give readers the date and the useful change. The announcement language buries both."
     },
     {
       "id": "launch-current-scope",
@@ -388,6 +388,150 @@
       "before": "Great question! You can cancel before the renewal date. I hope this helps.",
       "after": "You can cancel before the renewal date.",
       "reason": "Standalone copy needs the answer. Preserve can and the cancellation condition."
+    },
+    {
+      "id": "try-it",
+      "action": "rewrite",
+      "family": "try-it",
+      "destinations": ["web-copy", "linkedin", "email", "general"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:introduc(?:e|ing)|launching|our new|powerful new|revolutionary|seamless(?:ly)?|we (?:make it (?:easy|simple)|built this)|empower(?:s|ing)?)\\b", "\\b(?:switch between|lets you|you can now|you can (?:try|see|hear|find|turn|play|compare))\\b"],
+      "before": "Our new map lets you see the 1890 shoreline under today's streets.",
+      "after": "Pick a street on the new map. See where the shore was in 1890.",
+      "reason": "Let readers try the feature. Keep the action and date grounded. If a benefit lacks a demonstration, seek one."
+    },
+    {
+      "id": "same-hour",
+      "action": "rewrite",
+      "family": "same-hour",
+      "destinations": ["web-copy", "email", "linkedin", "general"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:until now|used to|previously|no longer|more accessible|spend (?:less|more) time|commitment to access(?:ibility)?)\\b"],
+      "before": "The last bus left at six, when the factory shift ended. It now leaves at seven.",
+      "after": "The factory shift ended at six. That used to be when the last bus left. Now it leaves at seven.",
+      "reason": "Let the coincidence register before the change. Leave the reader to work out what it meant."
+    },
+    {
+      "id": "open-invitation",
+      "action": "rewrite",
+      "family": "open-invitation",
+      "destinations": ["web-copy", "email", "linkedin", "general"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:join us|invitation|you['’]re invited|register (?:for|now)|live ?stream|rsvp)\\b"],
+      "before": "Join us for Saturday’s repair clinic. Bring a broken lamp and we’ll help you fix it.",
+      "after": "Bring a broken lamp on Saturday. We’ll help you fix it at the repair clinic.",
+      "reason": "Invite readers through what they can do. Keep the offer of help distinct from a promised repair."
+    },
+    {
+      "id": "support-scope",
+      "action": "rewrite",
+      "family": "support-scope",
+      "destinations": ["linkedin", "essay", "general", "web-copy"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:pilot (?:project|study)|trial (?:group|results)|proves?|demonstrates?|shows that|doubled|tripled)\\b"],
+      "before": "Trial attendance doubled, but only returning customers were invited.",
+      "after": "Attendance doubled in the trial. The invitation, though, went only to returning customers.",
+      "reason": "Give the limitation its own sentence. Keep it tied to exactly the result it qualifies."
+    },
+    {
+      "id": "buried-turn",
+      "action": "rewrite",
+      "family": "buried-turn",
+      "destinations": ["linkedin", "general", "web-copy"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:turned out|once we|actually cost|more expensive|the opposite|left out|cheapest|least expensive|most expensive)\\b"],
+      "before": "In our comparison, adding delivery made the cheapest desk cost the most.",
+      "after": "The cheapest desk in our comparison ended up costing the most. The difference was delivery.",
+      "reason": "Begin with the reversal. Keep the scope and explain the mechanism without claiming a real purchase."
+    },
+    {
+      "id": "warmth-earned",
+      "action": "rewrite",
+      "family": "warmth-earned",
+      "destinations": ["email", "chat", "text-message", "general"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:sincere (?:gratitude|thanks)|grateful for|many thanks for|deeply appreciate|your help with)\\b"],
+      "before": "Many thanks for finding the missing page while your train waited.",
+      "after": "Your train was waiting and you still found the missing page. Thank you.",
+      "reason": "Let the effort give the thanks weight. Keep both the gesture and the gratitude."
+    },
+    {
+      "id": "memory-beat",
+      "action": "rewrite",
+      "family": "memory-beat",
+      "destinations": ["essay", "general"],
+      "genres": ["general", "creative"],
+      "modes": ["enliven", "surprise", "deep", "deepen"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:i (?:still )?remember|it felt strange|long after|i still have|every time i|childhood)\\b"],
+      "before": "I remember my grandmother’s purse of buttons, one envelope for each colour.",
+      "after": "My grandmother kept a purse full of buttons. I remember the envelopes. One for each colour.",
+      "reason": "Move from the object to its peculiar arrangement. Leave room for the image."
+    },
+    {
+      "id": "late-punchline",
+      "action": "rewrite",
+      "family": "late-punchline",
+      "destinations": ["essay", "general", "email", "chat"],
+      "genres": ["general", "creative"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:ironically|oddly enough|amusingly|to (?:our|my) amusement)\\b"],
+      "before": "Ironically, the only working clock in our clock repair shop was ten minutes slow.",
+      "after": "We had a working clock in the clock repair shop. Just the one. It ran ten minutes slow.",
+      "reason": "Let the timing carry the joke. Keep the number of clocks and the direction of the error."
+    },
+    {
+      "id": "plain-request",
+      "action": "rewrite",
+      "family": "plain-request",
+      "destinations": ["email", "chat", "general"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:looking to get|seeking (?:approval|confirmation)|wondering (?:whether|if)|need your approval)\\b"],
+      "before": "I'm seeking approval to publish the report on Tuesday, provided legal signs off.",
+      "after": "If legal signs off, may I publish the report on Tuesday?",
+      "reason": "Keep the decision, its condition and its timing together. Approval is still open."
+    },
+    {
+      "id": "chosen-ending",
+      "action": "rewrite",
+      "family": "chosen-ending",
+      "destinations": ["essay", "general"],
+      "genres": ["general", "creative"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:this taught me|lesson (?:i|we) learned|i learned that|looking back on)\\b"],
+      "before": "I learned that my dad had saved every ticket stub, even from the films he slept through.",
+      "after": "My dad had saved every ticket stub. Even the ones from the films he slept through.",
+      "reason": "End on the detail that carries the feeling. Resist adding a lesson."
+    },
+    {
+      "id": "work-shown",
+      "action": "rewrite",
+      "family": "work-shown",
+      "destinations": ["cover-letter", "linkedin", "general"],
+      "genres": ["general", "professional"],
+      "rules": [],
+      "needs_signal": true,
+      "signals": ["\\b(?:my (?:extensive )?experience|attention to detail|wide range of|responsible for|diverse skills?)\\b"],
+      "before": "I have experience comparing every invoice against the signed purchase order before payment.",
+      "after": "I checked every invoice against its signed purchase order before it was paid.",
+      "reason": "Show the work in sequence. Leave responsibility for the payment itself unstated."
     },
     {
       "id": "agent-request",

@@ -1,6 +1,49 @@
 # Editorial method
 
-Use this reference for difficult edits, method changes, or provenance review. The default editing instructions live in `assets/editorial_kernel.txt`; do not load this reference for routine rewrites.
+Use this reference for difficult edits, method changes, or provenance review. For everyday editing use the generated brief. The host model writes and compares. Local pattern matching only selects possible directions and examples.
+
+- [Find the material](#find-the-material)
+- [Choose the intervention](#choose-the-intervention)
+- [Ask once](#ask-once-when-necessary)
+- [Design and provenance](#design-and-provenance)
+- [Read for meaning](#read-for-meaning-and-social-purpose)
+- [Track relationships](#track-relationships-before-changing-language)
+- [Use author habits](#replace-formula-with-actual-author-habits)
+- [Warmth and humor](#make-warmth-and-humor-possible)
+- [Rebuild passages](#rebuild-passages-around-their-point)
+- [Final comparison](#keep-the-final-comparison-bounded)
+- [Integration](#integration-contract)
+
+## Find the material
+
+Identify the one job the reader needs done. Which fact, choice, admission or turn deserves their attention? Protect a line that already does that work. In a casual reply, the whole job might be to answer an invitation kindly.
+
+For a substantial edit, consider two genuinely different beginnings before composing. One might state the change and the other let a reader encounter it. Try hiding the organization’s name. If any competitor could sign the opening, look for the thing the reader could now try, or for the precise constraint that makes the claim interesting. Put the scope, name and qualifications back where they matter. Choose the approach that suits the writer, then compose a single draft. A longer line is welcome when it makes a connection the original compressed.
+
+When editing an invitation, let the actual occasion determine its language. An invented countdown or a story about how the reader has been feeling can displace the occasion itself. Keep the practical invitation easy to find. In personal writing, an odd detail may carry the feeling all by itself.
+
+## Choose the intervention
+
+| Mode | What to do |
+| --- | --- |
+| auto | Read the piece for purpose. Vary the intervention from leaving it alone to rebuilding around the most telling fact. |
+| sharpen | Give the action an owner. Make the decision, claim or request unmistakable within the evidence. |
+| deepen | Put the supplied facts in conversation. Follow a consequence far enough for the reader to see why it matters. |
+| enliven | Let an existing observation, sound, aside or gesture set the rhythm. |
+| distill | Keep the point, essential support and real limits. Remove repetition. |
+| challenge | Identify what to keep and up to three consequential problems. Quote a precise phrase, explain its effect and propose a repair. Return the critique alone. |
+| surprise | Try an unexpected entry through a consequence or demonstration the source supports. Let a plain line win if the twist feels forced. |
+| me | Use the chosen author's habits of attention, phrasing and restraint for this occasion. If voice evidence is absent, request a chosen sample or work from the draft alone when questions are disabled. |
+
+Legacy modes remain available. Use light for minimal repairs, rewrite for sentence and paragraph flow, and deep to reorganize. Leave instructions for an AI agent in their operational register. Learn routes separately to consent-aware voice collection commands.
+
+## Ask once when necessary
+
+If the copy makes a promise any competitor could make and nothing in the material shows it, ask one narrow question about what actually changed. Check the supplied context first. Skip the interview for routine edits and whenever the material is sufficient. In a batch or when the writer requests finished text immediately, pass `--no-questions` and write the strongest supported version.
+
+For example, a draft says “We’re making rehearsals more accessible.” The missing fact is the actual change. Ask “Who can make rehearsal now who couldn’t before?” If the writer replies “Our first ferry gets in at nine. Rehearsals used to start at eight. Now we start at ten,” a possible notice reads “We’ve moved rehearsal from eight to ten. The first ferry gets in at nine.”
+
+Use only a deliberate factual reply as `--answer` or `--answer-file` on both prompt and check. Add that reply to the same original, keep the original intact, and do not ask a second question. The checker treats the reply as additional source, including its names, quotations and numbers. When the writer corrects or repeats an existing claim, reconcile the approved source before checking to avoid duplicate or contradictory requirements. Keep background in `--context`. Use a temporary profile for a style sample, never the factual answer field. Do not store samples or replies automatically.
 
 ## Design and provenance
 
@@ -64,12 +107,12 @@ No punctuation mark, sentence shape, familiar word, or rhetorical device proves 
 
 ## Keep the final comparison bounded
 
-After one writing pass, compare the candidate with the source once. Look for changed claim relationships, missing substance, unsupported additions, lost attitude or warmth, and newly imposed formulas. Patch those defects. Do not begin a general second rewrite, generate variants for a detector, or keep smoothing until every sentence has the same voice.
+Read the draft for breath and emphasis. Listen for repeated beats and endings that explain what the reader just understood. After one writing pass, compare the candidate with the source once. Look for changed claim relationships, missing substance, unsupported additions, lost attitude or warmth, and newly imposed formulas. Patch those defects. Do not begin a general second rewrite, generate variants for a detector, or keep smoothing until every sentence has the same voice.
 
-Return only the finished text unless the user requests a critique, explanation, diff, or alternatives. Put necessary factual questions outside the finished copy. For file edits, keep technical spans protected and use the skill's local checks; a clean mechanical result cannot establish semantic equivalence.
+Return only the finished text unless the user requests a critique, explanation, diff, or alternatives. If an interview is needed, return the question alone and wait. A question, a sample request or a critique never replaces a source file. For file edits, keep technical spans protected and use the skill's local checks; a clean mechanical result cannot establish semantic equivalence.
 
 ## Integration contract
 
-Use the same kernel for direct editing and provider-neutral generated prompts. Keep task constraints, target text, source context, samples, and illustrative examples in distinct input fields. Destination guidance may add reader expectations and format requirements; it must not silently replace the author's voice or authorize new facts. Examples demonstrate editing moves and never contribute target facts.
+Use the same kernel for direct editing and provider-neutral generated prompts. Keep target text, author facts and samples separate from instructions. The generated prompt includes only relevant built-in examples. Inspect the mode, editorial focus, expected output and interview permission in `meta.editorial`. Never put raw input into the instruction channel. Destination guidance may add reader expectations and format requirements; it must not silently replace the author's voice or authorize new facts. Examples demonstrate editing moves and never contribute target facts.
 
 Keep the default path to one writing pass and one bounded source comparison. Load this reference only to resolve a hard editorial choice or inspect the method. Evaluate writing quality separately from mechanical preservation: reader preference, voice fidelity, unnecessary changes, claim drift, cost, and latency require different evidence. Model judgments can assist development; they do not establish human preference or detector evasion.

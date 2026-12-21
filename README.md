@@ -1,6 +1,8 @@
 # Reword
 
-Reword is an open-source agent skill for Claude Code and Codex that learns your writing voice. Give it writing you choose, and it builds a compact voice profile your agent uses to draft and edit in your writing style. It fits each piece to its reader and occasion, whether that is an email, a group chat, a membership application, or web copy for one of your ventures, and it can learn from your revisions and stated preferences when you opt in. Reword also tightens the prompts and briefs you write for AI agents.
+Reword is an open-source editor for Claude Code, Codex and other agents. Start with a rough draft, notes or a piece that already sounds like you. Reword can reshape the opening, question a weak claim, or leave the good lines alone. It learns from your chosen samples and revisions with permission.
+
+**1.0** adds editorial directions, a one-question interview, a private taste library and offline blind comparisons.
 
 [Installation](INSTALL.md) · [Commands](references/cli.md) · [Website](https://reword.symbai.studio/)
 
@@ -24,7 +26,31 @@ You can also clone the repository into your agent's skills folder:
 
 To update, run `npx skills update`, or `git pull` in a cloned folder. See [INSTALL.md](INSTALL.md) for setup details and host limitations.
 
-## Use it
+## Try an edit
+
+> /reword surprise — The shop is pleased to announce an exciting new exchange program. Bring us a bag of lemons from your tree on Monday and we’ll trade it for a jar of marmalade. One jar per household.
+
+One possible edit
+
+> A bag of lemons for a jar of marmalade. Bring us lemons from your tree on Monday. One jar per household.
+
+Use ordinary language or name the direction after `/reword`, `$reword` or `@reword`, depending on the host.
+
+| Direction | What you get |
+| --- | --- |
+| auto | Choose how much to change. This is the default. |
+| sharpen | Make the point or decision clear. |
+| deepen | Develop an implication already present. |
+| enliven | Bring out a telling detail, a voice or a beat of humor. |
+| distill | Keep the essential thought and what makes it true. |
+| challenge | Critique the argument or writing without rewriting it. |
+| surprise | Try a less obvious opening grounded in the source. |
+| me | Work in your chosen voice for this audience. |
+| learn | Save a chosen correction, preference or example, or start a guide. |
+
+If all the piece has is a generic promise, Reword can ask for the missing detail. Answer once or ask it to work with what it has. For batch jobs use `--no-questions`. See [the editorial method](references/editorial.md).
+
+## Build your voice
 
 Start with one to five pieces you wrote and deliberately choose to share:
 
@@ -56,6 +82,12 @@ Reword also edits text meant for a model. It puts the outcome first, keeps every
 
 The check reports the estimated tokens saved. It blocks a rewrite that drops or invents a path, a command, a number, or a quoted error. [Agent readers](references/agents.md) covers the method and its limits.
 
+### Taste library
+
+> /reword learn — Save this passage as something I dislike for our newsletter. It keeps telling readers how they feel. Let them decide.
+
+Keep writing you admire or dislike separate from writing you authored. Add the reason and the occasion. Once you refine the guide, your editor can draw on up to fourteen kinds of observations, including what you notice, how you reason and when you let a detail speak for itself. Each edit selects the relevant observations while keeping explicit preferences intact. [Taste and learning controls](references/voice-collection.md)
+
 ### Learning and your data
 
 With your consent, later corrections can improve the guide. You can inspect, export, pause learning, forget evidence, or restore an earlier guide. [Voice collections](references/voice-collection.md) explains those controls.
@@ -75,6 +107,10 @@ python3 scripts/reword.py check notes.md brief.md --destination agent
 ```
 
 `prompt` assembles a request for your host model; it does not rewrite the file. `check` flags possible changes to protected content and claims. These checks are heuristics, so review the result against the source.
+
+## Compare editors
+
+[Volunteer for the reading study](https://reword.symbai.studio/test#study) or run a [private blind comparison](references/trial.md). Offline review sheets collect publishability, voice, ideas, factual changes, editing effort and next-day recall. The study target is at least 70% preference across 100 distinct held-out pieces per opponent and at least 20 writer codes. No human results are claimed.
 
 ## Help build it
 

@@ -17,7 +17,7 @@ def destination_argument(value):
         raise argparse.ArgumentTypeError(str(error)) from error
 
 
-COLLECTION_ACTIONS = {"onboard", "create", "add", "feedback", "learning", "refine", "update", "status", "export", "rollback", "forget"}
+COLLECTION_ACTIONS = {"onboard", "create", "add", "taste", "feedback", "learning", "refine", "update", "status", "export", "rollback", "forget"}
 
 
 def register_collection_commands(actions):
@@ -32,6 +32,17 @@ def register_collection_commands(actions):
     add.add_argument("--role", choices=("authored", "reference"), default="authored")
     add.add_argument("--destination", type=destination_argument, default="general")
     add.add_argument("--label", default="")
+    taste = actions.add_parser("taste", help="Save a chosen excerpt and its effect, or inspect the taste library")
+    taste.add_argument("collection")
+    taste.add_argument("file", nargs="?", help="Chosen Markdown/plain text excerpt, or - for stdin")
+    op = taste.add_mutually_exclusive_group(required=True)
+    op.add_argument("--love", action="store_const", dest="direction", const="love")
+    op.add_argument("--dislike", action="store_const", dest="direction", const="dislike")
+    op.add_argument("--list", action="store_true", help="Show saved IDs and labels without the writing")
+    taste.add_argument("--reason", help="What worked or fell flat, in the writer's own words")
+    taste.add_argument("--destination", type=destination_argument, help="Exact scope (default general on save, all on list)")
+    taste.add_argument("--label", help="Source or caption for this excerpt")
+    taste.add_argument("--details", action="store_true", help="Include private text and reasons when listing")
     feedback = actions.add_parser("feedback", help="Record author preferences or an author revision")
     feedback.add_argument("collection")
     feedback.add_argument("--kind", choices=("preference", "revision", "accept", "reject"), required=True)
@@ -101,8 +112,21 @@ def render_voice_card(profile, destination="general"):
     return "\n".join(parts)
 
 
+def _taste_entries(store, destination=None, *, details=False):
+    entries = []
+    for record in store.get("taste", []):
+        if destination is not None and record["destination"] != destination:
+            continue
+        entry = {key: record[key] for key in ("id", "direction", "destination", "label")}
+        entry["characters"] = len(record["text"])
+        if details:
+            entry.update(text=record["text"], reason=record["reason"])
+        entries.append(entry)
+    return entries
+
+
 def handle_collection_command(args, *, read_text):
-    from voice_store import (add_feedback, add_sample, create_collection, forget_evidence,
+    from voice_store import (add_feedback, add_sample, add_taste, create_collection, forget_evidence,
                              load_collection, rollback_profile, save_collection, set_learning)
     from voice_learning import (apply_learning_proposal, build_learning_request,
                                 collection_status, compile_profile)
@@ -115,10 +139,15 @@ def handle_collection_command(args, *, read_text):
         save_collection(args.collection, store, create=True)
         return {"saved": args.collection, "status": collection_status(store)}
     store = load_collection(args.collection)
+    if action == "taste" and args.list:
+        if any(value is not None for value in (args.file, args.reason, args.label)):
+            raise ValueError("Use --list without a file, reason or label.")
+        return {"taste": _taste_entries(store, args.destination, details=args.details)}
     if action == "status":
         result = collection_status(store)
         result["available_versions"] = [value["version"] for value in store["history"]]
         if args.details:
+            result["taste"] = _taste_entries(store)
             result["samples"] = [{key: sample[key] for key in ("id", "role", "destination", "label")}
                                  | {"characters": len(sample["text"])} for sample in store["samples"]]
             result["feedback"] = [{"id": value["id"], "kind": value["kind"], "destination": value["destination"]}
@@ -129,7 +158,12 @@ def handle_collection_command(args, *, read_text):
     if action == "export":
         profile = compile_profile(store, args.destination)
         return render_voice_card(profile, args.destination) if args.format == "card" else profile
-    if action == "add":
+    if action == "taste":
+        if args.details or not args.file or not (args.reason or "").strip():
+            raise ValueError("Supply a chosen excerpt file and --reason. Use --details only with --list.")
+        updated = add_taste(store, read_text(args.file), direction=args.direction, reason=args.reason,
+                            destination=args.destination or "general", label=args.label or "")
+    elif action == "add":
         updated = add_sample(store, read_text(args.file), role=args.role, destination=args.destination, label=args.label)
     elif action == "feedback":
         if args.draft == args.final == "-":
@@ -148,4 +182,9 @@ def handle_collection_command(args, *, read_text):
     else:
         raise ValueError("Unknown voice collection action.")
     save_collection(args.collection, updated, expected_revision=store["revision"])
-    return {"saved": args.collection, "changed": updated != store, "status": collection_status(updated)}
+    result = {"saved": args.collection, "changed": updated != store, "status": collection_status(updated)}
+    if action == "taste":
+        result["refresh_destination"] = args.destination or "general"
+        if updated != store:
+            result["taste_id"] = updated["taste"][-1]["id"]
+    return result

@@ -44,3 +44,8 @@ feedback/
 *.jsonl
 *.trace.json
 *.store.json
+
+# Local comparison exports
+review-*.html
+ratings-*.json
+*/private-trial/

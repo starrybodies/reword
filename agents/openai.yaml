@@ -1,7 +1,7 @@
 interface:
   display_name: "Reword"
-  short_description: "Make your agent's writing sound like you."
-  default_prompt: "Use $reword to make this sound like me, using my saved voice when available and fitting the destination."
+  short_description: "Find the story and edit in your own voice"
+  default_prompt: "Use $reword to find the strongest angle in this draft and make it sound like me."
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
 policy:
