@@ -41,6 +41,26 @@ repository only. Use `/skills` to find it or invoke
 `$reword Build my voice from these three samples`.
 Source: [OpenAI skill setup and discovery](https://learn.chatgpt.com/docs/build-skills).
 
+## Hermes Agent
+
+This pinned URL installs the skill, its Python helpers, data and guides. Hermes
+scans the files before installing them. Check the scan result in the terminal.
+
+```bash
+hermes skills install https://raw.githubusercontent.com/starrybodies/reword/5b76982aa5a3b92362c247b1e147f17bd9e12bd6/SKILL.md
+hermes skills list
+```
+
+Look for `reword` in the list. Start a new Hermes session and try this edit.
+
+```text
+/reword sharpen this email: We are pleased to announce that our studio will now open for repairs at 8 am every Tuesday. Repairs cost $12.
+```
+
+Hermes follows paths in `SKILL.md` when installing from a direct URL. Installing
+from the whole GitHub repository also brings in development files, including
+test fixtures that can trigger a scan warning or block installation.
+
 ## ChatGPT
 
 Use a ChatGPT surface that offers standalone skills and a supported skill
