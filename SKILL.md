@@ -44,3 +44,12 @@ Use [voice collections](references/voice-collection.md) for enrollment, taste, r
 - Keep ordinary drafts free of the raw collection. Support inspection, export, pause, forget and rollback. Confirm what changed and its scope.
 
 Consult [commands](references/cli.md), [legacy profiles](references/voice.md) and [budget](references/budget.md) as needed. For a writer trying Reword, use the [pilot](references/pilot.md). For a separate human comparison, follow [blind trials](references/trial.md). Keep ratings out of personal profiles.
+
+## Installation files
+
+Hermes installs from a direct URL by following paths in this file. Include these helpers alongside the files linked above.
+
+- Editing uses `scripts/budget.py`, `scripts/claims.py`, `scripts/editorial.py`, `scripts/examples.py`, `assets/editorial_examples.json`, `assets/rules.json` and `assets/agent_kernel.txt`.
+- Voice and destination settings use `scripts/voice_cli.py`, `scripts/voice_context.py`, `scripts/voice_learning.py`, `scripts/voice_store.py` and `assets/destinations.json`.
+- Blind trials use `scripts/trial.py` and `assets/trial.html`.
+- Legacy commands and profiles use `scripts/editor.py`, `scripts/unformula.py` and `assets/voice.example.json`.
